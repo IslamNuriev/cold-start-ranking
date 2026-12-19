@@ -2,11 +2,13 @@
 
 import argparse
 import hashlib
+import ssl
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
 
+import certifi
 import numpy as np
 
 ARCHIVE = Path("data/ml-100k.zip")
@@ -20,7 +22,9 @@ def verify(data):
 
 
 def fetch():
-    with urlopen(URL, timeout=60) as response:
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=certifi.where())
+    with urlopen(URL, timeout=60, context=context) as response:
         content = response.read(12_000_000)
     verify(content)
     ARCHIVE.parent.mkdir(parents=True, exist_ok=True)
